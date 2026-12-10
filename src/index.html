@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>KyosK</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/main.css" />
+  </head>
+  <body>
+    <div class="frames">
+      <div class="frame1">
+        <p class="KyZork">
+          ░█░█░█░█░░░░░▀▀█░█▀█░█▀▄░█░█<br />
+          ░█▀▄░░█░░▄▄▄░▄▀░░█░█░█▀▄░█▀▄<br />
+          ░▀░▀░░▀░░░░░░▀▀▀░▀▀▀░▀░▀░▀░▀
+        </p>
+        <div id="terminal-output"></div>
+        <div id="option-buttons"></div>
+        <div id="terminal-input-block" class="input">
+          <p>></p>
+          <input id="terminal-input" type="text" placeholder="" />
+        </div>
+      </div>
+      <div class="frame2">
+        <div class="content">
+          <p>sp:</p>
+          <div class="sanitypoints">
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+          </div>
+        </div>
+        <div class="content">
+          <p>inventory:</p>
+          <div id="inventory"></div>
+        </div>
+        <div class="content">
+          <p>location:</p>
+          <div id="location-name"></div>
+        </div>
+        <div class="content">
+          <p>journal:</p>
+          <div class="journal" id="journal"></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="../node_modules/mark.js/dist/mark.min.js"></script>
+    <script src="js/main.js" type="module"></script>
+    <script src="js/animation.js" type="module"></script>
+  </body>
+</html>

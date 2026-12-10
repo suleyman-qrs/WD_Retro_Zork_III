@@ -1,0 +1,363 @@
+@font-face {
+  font-family: Fira Code;
+  src: url(../font/Fira_Code/FiraCode-Regular.woff2);
+  font-weight: regular;
+}
+@font-face {
+  font-family: Fira Code;
+  src: url(../font/Fira_Code/FiraCode-Medium.woff2);
+  font-weight: medium;
+}
+@font-face {
+  font-family: Fira Code;
+  src: url(../font/Fira_Code/FiraCode-SemiBold.woff2);
+  font-weight: SemiBold;
+}
+@font-face {
+  font-family: Fira Code;
+  src: url(../font/Fira_Code/FiraCode-Bold.woff2);
+  font-weight: bold;
+}
+@font-face {
+  font-family: Fira Code;
+  src: url(../font/Fira_Code/FiraCode-Light.woff2);
+  font-weight: light;
+}
+:root {
+  --colour-accent: rgb(212, 159, 255);
+  --colour-secondary: rgb(255, 213, 0);
+  --colour-background: black;
+  --colour-text: white;
+  --colour-location: rgb(0, 255, 204);
+  --colour-command: rgb(255, 0, 255);
+}
+
+.fira-code-text {
+  font-family: "Fira Code", monospace;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+}
+
+p {
+  font-size: 16px;
+}
+
+.printed {
+  color: grey;
+}
+
+* {
+  font-family: "Fira Code", monospace;
+  color: var(--colour-text);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  caret-shape: block;
+}
+
+a {
+  color: inherit;
+}
+
+mark {
+  background-color: var(--colour-background);
+  color: var(--colour-secondary);
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+button:focus {
+  outline: none;
+}
+
+img,
+video {
+  display: block;
+}
+
+body {
+  overflow-y: hidden;
+  background-color: black;
+  padding: 20px;
+
+  min-height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: center;
+}
+
+#terminal-output {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 800px;
+  max-height: 90%;
+  overflow-y: scroll;
+}
+
+#option-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: baseline;
+  text-align: left;
+  gap: 0px;
+}
+
+.btn {
+  background-color: var(--colour-background);
+  border: none;
+
+  color: var(--colour-accent);
+  font-size: 16px;
+}
+
+.btn:focus,
+.btn:hover {
+  color: var(--colour-background);
+  background-color: var(--colour-accent);
+}
+
+.input {
+  display: flex;
+  gap: 10px;
+}
+
+input {
+  padding: 0px;
+  background-color: black;
+  border: none;
+  flex: 2;
+  font-size: 16px;
+}
+.KyZork {
+  color: rgb(255, 213, 0);
+}
+
+.frames {
+  display: flex;
+  flex-direction: rows;
+  /* height: 96vh; */
+  justify-content: center;
+  max-width: 1500px;
+}
+.frame1 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 40px 60px 40px 60px;
+  width: 67%;
+  height: 80vh;
+
+  overflow-y: scroll;
+  clip-path: shape(
+    from 3.13% 76.43%,
+    line to 0.31% 81.67%,
+    curve to 0% 82.95% with 0.11% 82.05%/0% 82.5%,
+    vline to 97.61%,
+    curve to 2.01% 100% with 0% 98.93%/0.9% 100%,
+    hline to 97.99%,
+    curve to 100% 97.61% with 99.1% 100%/100% 98.93%,
+    vline to 82.94%,
+    curve to 99.7% 81.68% with 100% 82.49%/99.9% 82.06%,
+    line to 96.95% 76.42%,
+    curve to 96.64% 75.17% with 96.75% 76.04%/96.64% 75.61%,
+    vline to 26.52%,
+    curve to 96.94% 25.27% with 96.64% 26.08%/96.75% 25.65%,
+    line to 99.7% 19.96%,
+    curve to 100% 18.71% with 99.9% 19.58%/100% 19.15%,
+    vline to 2.39%,
+    curve to 97.99% 0% with 100% 1.07%/99.1% 0%,
+    hline to 2.01%,
+    curve to 0% 2.39% with 0.9% 0%/0% 1.07%,
+    vline to 18.69%,
+    curve to 0.31% 19.97% with 0% 19.14%/0.11% 19.59%,
+    line to 3.13% 25.26%,
+    curve to 3.44% 26.53% with 3.33% 25.64%/3.44% 26.08%,
+    vline to 75.15%,
+    curve to 3.13% 76.43% with 3.44% 75.6%/3.33% 76.05%,
+    close
+  );
+  border-shape: shape(
+    from 3.13% 76.43%,
+    line to 0.31% 81.67%,
+    curve to 0% 82.95% with 0.11% 82.05%/0% 82.5%,
+    vline to 97.61%,
+    curve to 2.01% 100% with 0% 98.93%/0.9% 100%,
+    hline to 97.99%,
+    curve to 100% 97.61% with 99.1% 100%/100% 98.93%,
+    vline to 82.94%,
+    curve to 99.7% 81.68% with 100% 82.49%/99.9% 82.06%,
+    line to 96.95% 76.42%,
+    curve to 96.64% 75.17% with 96.75% 76.04%/96.64% 75.61%,
+    vline to 26.52%,
+    curve to 96.94% 25.27% with 96.64% 26.08%/96.75% 25.65%,
+    line to 99.7% 19.96%,
+    curve to 100% 18.71% with 99.9% 19.58%/100% 19.15%,
+    vline to 2.39%,
+    curve to 97.99% 0% with 100% 1.07%/99.1% 0%,
+    hline to 2.01%,
+    curve to 0% 2.39% with 0.9% 0%/0% 1.07%,
+    vline to 18.69%,
+    curve to 0.31% 19.97% with 0% 19.14%/0.11% 19.59%,
+    line to 3.13% 25.26%,
+    curve to 3.44% 26.53% with 3.33% 25.64%/3.44% 26.08%,
+    vline to 75.15%,
+    curve to 3.13% 76.43% with 3.44% 75.6%/3.33% 76.05%,
+    close
+  );
+  border: 2px solid var(--colour-text);
+  box-shadow:
+    inset 0px 0px 0px 9px var(--colour-background),
+    inset 0px 0px 0px 10px var(--colour-text);
+}
+
+.frame2 {
+  display: flex;
+  flex-direction: column;
+  padding: 40px 30px 40px 60px;
+  width: 21%;
+  gap: 33px;
+  height: 80vh;
+  overflow-y: noscroll;
+  clip-path: shape(
+    from 100% 19.38%,
+    vline to 2.39%,
+    curve to 94.19% 0% with 100% 1.07%/97.4% 0%,
+    line to 15.74% 0%,
+    curve to 9.93% 2.39% with 12.53% 0%/9.93% 1.07%,
+    vline to 18.69%,
+    curve to 9.03% 19.97% with 9.93% 19.14%/9.62% 19.59%,
+    line to 0.9% 25.26%,
+    curve to 0% 26.53% with 0.31% 25.64%/0% 26.08%,
+    vline to 75.15%,
+    curve to 0.91% 76.43% with 0% 75.6%/0.31% 76.05%,
+    line to 9.02% 81.67%,
+    curve to 9.93% 82.95% with 9.61% 82.05%/9.93% 82.5%,
+    vline to 97.61%,
+    curve to 15.74% 100% with 9.93% 98.93%/12.53% 100%,
+    hline to 94.19%,
+    curve to 100% 97.61% with 97.4% 100%/100% 98.93%,
+    vline to 82.26%,
+    vline to 75.84%,
+    vline to 25.84%,
+    vline to 19.38%,
+    close
+  );
+  border-shape: shape(
+    from 100% 19.38%,
+    vline to 2.39%,
+    curve to 94.19% 0% with 100% 1.07%/97.4% 0%,
+    line to 15.74% 0%,
+    curve to 9.93% 2.39% with 12.53% 0%/9.93% 1.07%,
+    vline to 18.69%,
+    curve to 9.03% 19.97% with 9.93% 19.14%/9.62% 19.59%,
+    line to 0.9% 25.26%,
+    curve to 0% 26.53% with 0.31% 25.64%/0% 26.08%,
+    vline to 75.15%,
+    curve to 0.91% 76.43% with 0% 75.6%/0.31% 76.05%,
+    line to 9.02% 81.67%,
+    curve to 9.93% 82.95% with 9.61% 82.05%/9.93% 82.5%,
+    vline to 97.61%,
+    curve to 15.74% 100% with 9.93% 98.93%/12.53% 100%,
+    hline to 94.19%,
+    curve to 100% 97.61% with 97.4% 100%/100% 98.93%,
+    vline to 82.26%,
+    vline to 75.84%,
+    vline to 25.84%,
+    vline to 19.38%,
+    close
+  );
+  border: 2px solid var(--colour-text);
+  box-shadow:
+    inset 0px 0px 0px 9px var(--colour-background),
+    inset 0px 0px 0px 10px var(--colour-text);
+}
+.basetext {
+  width: fit-content;
+}
+.sanitypoints {
+  display: flex;
+  border-radius: 10px 0px 10px 0px;
+  border: 2px solid var(--colour-background);
+  box-shadow: 0 0 0px 2px var(--colour-accent);
+  gap: 2px;
+  justify-content: center;
+
+  div {
+    width: 40px;
+    height: 20px;
+    border-radius: 5px 0px 5px 0px;
+    background-color: var(--colour-accent);
+  }
+  :first-child {
+    border-radius: 8px 0px 5px 0px;
+  }
+  :last-child {
+    border-radius: 5px 0px 8px 0px;
+  }
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.location-name {
+  color: var(--colour-location);
+}
+.command-name {
+  color: var(--colour-command);
+}
+.bold-replacement {
+  font-weight: normal;
+  color: var(--colour-accent);
+}
+.object-name {
+  color: var(--colour-secondary);
+}
+.journal {
+  display: flex;
+  flex-direction: column;
+  overflow-y: scroll;
+  gap: 4px;
+  max-height: 35vh;
+}
+
+.journal span {
+  color: grey;
+}
+
+@media (max-width: 1280px) {
+  .frame1 {
+    gap: 10px;
+    padding: 40px 80px 40px 80px;
+    width: 95%;
+    height: 90vh;
+    scrollbar-width: 0px;
+    scrollbar-color: transparent transparent;
+  }
+  .frame2 {
+    display: none;
+    padding: 40px 30px 40px 60px;
+    width: 21%;
+    gap: 33px;
+  }
+  input {
+    font-size: 20px;
+  }
+  .btn {
+    font-size: 20px;
+  }
+  p {
+    font-size: 20px;
+  }
+}
+
+/* toujours à la fin */
+
+.hidden {
+  display: none;
+}
