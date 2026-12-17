@@ -475,6 +475,9 @@ function dispatch(raw) {
   );
   raw = raw.replace(/\s+/g, " ").trim();
   if (!raw) return fail("Type a command, for example LOOK.");
+  // "I walk north" = "walk north": a leading "I" is the pronoun, not the INVENTORY shortcut.
+  // a bare "I" still opens the inventory.
+  raw = raw.replace(/^i\s+(?=\S)/, "");
   // "it" = the last thing the player looked at or used
   if (/\bit\b/.test(raw)) {
     const o = m.lastObject;
