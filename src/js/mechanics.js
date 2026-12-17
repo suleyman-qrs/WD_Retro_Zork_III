@@ -63,19 +63,51 @@ const d10 = () => 1 + Math.floor(Math.random() * 10);
 const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const hasWord = (text, w) => new RegExp(`(^|\\s)${esc(w)}(\\s|$)`).test(text);
 const verbOf = (word) => {
-  const short = { x: "describe", l: "describe", g: "again", i: "inventory", inv: "inventory", inventory: "inventory", bag: "inventory", stats: "inventory", status: "inventory", health: "inventory", z: "wait" };
+  const short = {
+    x: "describe",
+    l: "describe",
+    g: "again",
+    i: "inventory",
+    inv: "inventory",
+    inventory: "inventory",
+    bag: "inventory",
+    stats: "inventory",
+    status: "inventory",
+    health: "inventory",
+    z: "wait",
+  };
   if (short[word]) return short[word];
   const v = dictionary.verbs.find((v) => v.words.includes(word));
   return v ? v.name : null;
 };
 const directionOf = (word) => {
-  const short = { n: "north", s: "south", e: "east", w: "west", u: "up", d: "down", in: "in", out: "out", exit: "out", leave: "out" };
+  const short = {
+    n: "north",
+    s: "south",
+    e: "east",
+    w: "west",
+    u: "up",
+    d: "down",
+    in: "in",
+    out: "out",
+    exit: "out",
+    leave: "out",
+  };
   if (short[word]) return short[word];
   const d = dictionary.direction.find((d) => d.words.includes(word));
   return d ? d.name : null;
 };
 // the word the old parser knows for each direction
-const goWord = { north: "north", south: "south", east: "east", west: "west", up: "up", down: "down", in: "inside", out: "outside" };
+const goWord = {
+  north: "north",
+  south: "south",
+  east: "east",
+  west: "west",
+  up: "up",
+  down: "down",
+  in: "inside",
+  out: "outside",
+};
 goWord["via the ladder"] = "ladder";
 
 function fail(text) {
@@ -99,7 +131,8 @@ function findObject(text, scope = "all", except = null) {
     for (const w of o.words) {
       if (!hasWord(text, w)) continue;
       // longer match wins; then room objects, then inventory, then the avatar
-      const score = w.length * 10 + (inRoom && !o.everywhere ? 3 : inInv ? 2 : 1);
+      const score =
+        w.length * 10 + (inRoom && !o.everywhere ? 3 : inInv ? 2 : 1);
       if (score > bestScore) {
         best = o;
         bestScore = score;
@@ -111,7 +144,9 @@ function findObject(text, scope = "all", except = null) {
 
 function owlHere() {
   const o = owl();
-  return o.loc === player.loc ? o.events.find((e) => e.predictedLoc === player.loc) : null;
+  return o.loc === player.loc
+    ? o.events.find((e) => e.predictedLoc === player.loc)
+    : null;
 }
 
 function glitch(text) {
@@ -168,7 +203,9 @@ const g = {
     if (m.rig.includes(program)) return;
     if (m.rig.length >= player.rigSlots) return say("Your rig is full.");
     m.rig.push(program);
-    say(`${program} loaded. Slot ${m.rig.length} of ${player.rigSlots}. ${usage}`.trim());
+    say(
+      `${program} loaded. Slot ${m.rig.length} of ${player.rigSlots}. ${usage}`.trim(),
+    );
     journal(`${program} loaded in the rig`);
   },
   damage(n) {
@@ -201,7 +238,9 @@ export function setupMechanics(context) {
   setupAccessibility();
   buildPanel();
   render();
-  say("Tip: type LOOK to see where you are. Type N, S, E or W to walk. Type HELP if you are stuck.");
+  say(
+    "Tip: type LOOK to see where you are. Type what you want to do. Type HELP if you are stuck.",
+  );
 }
 
 // side panel: Signal bar, Sanity, rig slots, items, location, how to play.
@@ -216,7 +255,10 @@ function buildPanel() {
     div.innerHTML = `${label ? `<p>${label}</p>` : ""}${inner}`;
     return div;
   };
-  const signal = block("signal:", '<div class="kyosk-bar"><div class="kyosk-fill" id="kyosk-signal"></div></div>');
+  const signal = block(
+    "signal:",
+    '<div class="kyosk-bar"><div class="kyosk-fill" id="kyosk-signal"></div></div>',
+  );
   signal.querySelector("p").id = "kyosk-signal-label";
   frame2.insertBefore(signal, frame2.firstChild);
   const sanity = document.querySelector(".sanitypoints")?.closest(".content");
@@ -297,19 +339,24 @@ function setupAccessibility() {
     changes.forEach((c) =>
       c.addedNodes.forEach((n) => {
         if (n.nodeType !== 1 || n.classList.contains("printed")) return;
-        setTimeout(() => {
-          const line = document.createElement("p");
-          line.textContent = n.innerText;
-          live.appendChild(line);
-          while (live.childNodes.length > 6) live.removeChild(live.firstChild);
-        }, reducedMotion() ? 50 : 1100);
+        setTimeout(
+          () => {
+            const line = document.createElement("p");
+            line.textContent = n.innerText;
+            live.appendChild(line);
+            while (live.childNodes.length > 6)
+              live.removeChild(live.firstChild);
+          },
+          reducedMotion() ? 50 : 1100,
+        );
       }),
     );
   }).observe(out, { childList: true });
 
   // Reduced motion: the scramble finishes almost at once
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const applyMotion = () => gsap.globalTimeline.timeScale(motion.matches ? 50 : 1);
+  const applyMotion = () =>
+    gsap.globalTimeline.timeScale(motion.matches ? 50 : 1);
   applyMotion();
   motion.addEventListener?.("change", applyMotion);
 
@@ -340,7 +387,8 @@ function setupAccessibility() {
     );
   }
 }
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const openPanel = () => document.body.classList.add("kyosk-panel-open");
 const closePanel = () => document.body.classList.remove("kyosk-panel-open");
@@ -357,10 +405,16 @@ export function handleCommand(context) {
     .trim();
   if (!raw) return (m.meta = true);
   // the side panel stays open only for the INVENTORY command itself
-  if (!/^(i|inv|inventory|bag|stats|status|health|(check|examine|look at|x) inventory)$/.test(raw)) closePanel();
+  if (
+    !/^(i|inv|inventory|bag|stats|status|health|(check|examine|look at|x) inventory)$/.test(
+      raw,
+    )
+  )
+    closePanel();
 
   // old easter eggs and "clear" stay in main.js
-  if (["clear", "thank you", "thanks", "i kill myself"].includes(raw)) return false;
+  if (["clear", "thank you", "thanks", "i kill myself"].includes(raw))
+    return false;
   if (raw === "fuck you") {
     if (!EXPO) return false;
     say("Rude. Filed under R.");
@@ -393,7 +447,8 @@ export function handleCommand(context) {
     m.lastCommand = raw;
   }
 
-  if (!["undo", "help", "hint", "notes", "map", "i", "inventory"].includes(raw)) m.undo = snapshot();
+  if (!["undo", "help", "hint", "notes", "map", "i", "inventory"].includes(raw))
+    m.undo = snapshot();
 
   const handled = dispatch(raw);
   if (m.rewrite) {
@@ -410,34 +465,66 @@ function dispatch(raw) {
   let m1;
 
   // ignore little words: "take the sword" = "take sword" ("open drawer a" keeps its letter)
-  raw = raw.replace(/\b(the|an|my|some|your)\b/g, " ").replace(/\s+/g, " ").trim();
+  raw = raw
+    .replace(/\b(the|an|my|some|your)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   const before = raw;
-  raw = raw.replace(/(^|\s)a(?=\s|$)/g, (s, pre, i) => (/(drawers?|open) $/.test(before.slice(0, i + pre.length)) ? s : pre));
+  raw = raw.replace(/(^|\s)a(?=\s|$)/g, (s, pre, i) =>
+    /(drawers?|open) $/.test(before.slice(0, i + pre.length)) ? s : pre,
+  );
   raw = raw.replace(/\s+/g, " ").trim();
   if (!raw) return fail("Type a command, for example LOOK.");
   // "it" = the last thing the player looked at or used
   if (/\bit\b/.test(raw)) {
     const o = m.lastObject;
-    if (!o || (o.loc !== player.loc && o.loc !== "player")) return fail('What do you mean by "it"? Name the thing.');
+    if (!o || (o.loc !== player.loc && o.loc !== "player"))
+      return fail('What do you mean by "it"? Name the thing.');
     raw = raw.replace(/\bit\b/g, o.words[0]);
   }
 
   let words = raw.split(" ");
-  if (/^(hello|hi|hey|hallo|greetings)\b/.test(raw)) return say("Nobody answers. If someone is here, TALK TO them."), true;
-  if (/^(bye|goodbye|see you)\b/.test(raw)) return say("There is nobody here to say goodbye to."), true;
-  if (/^(quit|exit game|log off|logout|log out)$/.test(raw)) return say("There is no quitting the Net. RESTART starts again from the beginning."), true;
-  if (/^(what|how|now what|what now|what do i do|what can i do|commands|controls)\b/.test(raw)) return help();
-  if (/^(take|get|grab|pick up) (all|everything)$/.test(raw)) return say("Take things one at a time, for example TAKE COIN."), true;
+  if (/^(hello|hi|hey|hallo|greetings)\b/.test(raw))
+    return (say("Nobody answers. If someone is here, TALK TO them."), true);
+  if (/^(bye|goodbye|see you)\b/.test(raw))
+    return (say("There is nobody here to say goodbye to."), true);
+  if (/^(quit|exit game|log off|logout|log out)$/.test(raw))
+    return (
+      say(
+        "There is no quitting the Net. RESTART starts again from the beginning.",
+      ),
+      true
+    );
+  if (
+    /^(what|how|now what|what now|what do i do|what can i do|commands|controls)\b/.test(
+      raw,
+    )
+  )
+    return help();
+  if (/^(take|get|grab|pick up) (all|everything)$/.test(raw))
+    return (say("Take things one at a time, for example TAKE COIN."), true);
   if ((m1 = raw.match(/^(drop|throw|leave|discard) (.+)$/))) {
     const o = findObject(m1[2], "inv");
-    if (!o && programNamed(m1[2])) return say("It is a program in your rig. It stays there."), true;
-    return say(o ? "You would rather keep it. Nothing in here gives things back." : "You don't have that."), true;
+    if (!o && programNamed(m1[2]))
+      return (say("It is a program in your rig. It stays there."), true);
+    return (
+      say(
+        o
+          ? "You would rather keep it. Nothing in here gives things back."
+          : "You don't have that.",
+      ),
+      true
+    );
   }
   if (/^(run|run away|flee|escape|retreat)$/.test(raw)) {
     if (blockedByFight()) return true;
-    return say("Nothing is chasing you. Pick a direction: N, S, E or W."), true;
+    return (
+      say("Nothing is chasing you. Pick a direction: N, S, E or W."),
+      true
+    );
   }
-  if ((m1 = raw.match(/^use (.+?) (?:on|with|at|in|into) (.+)$/))) return useOn(m1[1], m1[2], raw);
+  if ((m1 = raw.match(/^use (.+?) (?:on|with|at|in|into) (.+)$/)))
+    return useOn(m1[1], m1[2], raw);
   // "look at x" -> "examine x"; "where am i" -> look
   if (/^(where am i|look around|look room|look)$/.test(raw) || raw === "l") {
     describeRoom();
@@ -447,33 +534,49 @@ function dispatch(raw) {
     say("Sky not found.");
     return true;
   }
-  if ((m1 = raw.match(/^(look|peer|stare) (in|into|through) (.+)$/))) return verbOn("lookin", m1[3], raw);
+  if ((m1 = raw.match(/^(look|peer|stare) (in|into|through) (.+)$/)))
+    return verbOn("lookin", m1[3], raw);
   if ((m1 = raw.match(/^look at (.+)$/))) raw = `examine ${m1[1]}`;
   raw = raw.replace(/\bwhois\b/g, "owl");
   words = raw.split(" ");
 
   // programs typed on their own: "infostealer", "run defender", "use sword"
   const program = programNamed(raw);
-  if (program && /^(use |run |activate )?\S+( exe)?$/.test(raw)) return runProgram(program);
+  if (program && /^(use |run |activate )?\S+( exe)?$/.test(raw))
+    return runProgram(program);
 
   // ------- movement
   const ladder = /\bladder\b/.test(raw) && /^(climb|go|walk|use)\b/.test(raw);
-  const stairs = /\b(stair|stairs|gate)\b/.test(raw) && /^(climb|go|walk|use)\b/.test(raw);
+  const stairs =
+    /\b(stair|stairs|gate)\b/.test(raw) && /^(climb|go|walk|use)\b/.test(raw);
   const back = /^(go )?back$/.test(raw);
-  const enterQ = /^(go |walk )?(in|inside|through|enter|enter q|go in|go through)$/.test(raw) || raw === "enter column q";
+  const enterQ =
+    /^(go |walk )?(in|inside|through|enter|enter q|go in|go through)$/.test(
+      raw,
+    ) || raw === "enter column q";
   let dir = null;
   if (ladder) dir = "via the ladder";
   else if (stairs)
-    dir = { "Atrium": "north", "Stacks": "up", "Gallery": "down", "Registry": "up", "Steps": "north" }[player.loc] || "up";
+    dir =
+      {
+        Atrium: "north",
+        Stacks: "up",
+        Gallery: "down",
+        Registry: "up",
+        Steps: "north",
+      }[player.loc] || "up";
   else if (enterQ) dir = "in";
-  else if (words.length === 1 && directionOf(words[0])) dir = directionOf(words[0]);
+  else if (words.length === 1 && directionOf(words[0]))
+    dir = directionOf(words[0]);
   else if ((verbOf(words[0]) === "go" || words[0] === "enter") && words[1]) {
     const w = words[1] === "to" || words[1] === "into" ? words[2] : words[1];
     dir = directionOf(w) || dirToward(words.slice(1));
-    if (!dir && !back) return fail(`I don't understand, in which direction do you want to go?`);
+    if (!dir && !back)
+      return fail(`I don't understand, in which direction do you want to go?`);
   }
   if (back) {
-    if (!ctx.getPreviousRoom()) return say("Back where? You only just got here."), true;
+    if (!ctx.getPreviousRoom())
+      return (say("Back where? You only just got here."), true);
     if (blockedByFight()) return true;
     m.rewrite = "go back";
     return false;
@@ -494,7 +597,10 @@ function dispatch(raw) {
     case "inventory":
       return showInventory();
     case "talk":
-      if (!owlHere()) return fail("Unfortunately, communicating with whatever you want to talk to seems to be out of your capacity.");
+      if (!owlHere())
+        return fail(
+          "Unfortunately, communicating with whatever you want to talk to seems to be out of your capacity.",
+        );
       if (!/\bowl\b/.test(raw)) m.rewrite = "talk owl";
       return false; // main.js opens the dialogue (textNodes.js)
     case "ask":
@@ -533,9 +639,14 @@ function dispatch(raw) {
     case "save":
       return player.loc === "Intake"
         ? verbOn("use", "anchor", "use anchor")
-        : (say("You can only save at an anchor. There is one in Intake, just inside the tower."), true);
+        : (say(
+            "You can only save at an anchor. There is one in Intake, just inside the tower.",
+          ),
+          true);
     case "go":
-      return fail("Where do you want to go? North, south, east, west, up or down?");
+      return fail(
+        "Where do you want to go? North, south, east, west, up or down?",
+      );
     case "wait":
       say("Time passes. Or it would, if it were not 04:17.");
       return true;
@@ -548,9 +659,12 @@ function dispatch(raw) {
 
 // "go to tower" / "enter tower": find the exit whose room has that name
 function dirToward(targetWords) {
-  const want = targetWords.filter((w) => !["to", "into", "room", "go"].includes(w));
+  const want = targetWords.filter(
+    (w) => !["to", "into", "room", "go"].includes(w),
+  );
   if (!want.length) return null;
-  if (want.includes("tower") && ["Plain", "Steps"].includes(player.loc)) return "north";
+  if (want.includes("tower") && ["Plain", "Steps"].includes(player.loc))
+    return "north";
   for (const e of room().exits || []) {
     const name = (e.room || "").toLowerCase().split(" ");
     if (want.some((w) => name.includes(w))) return e.direction;
@@ -565,13 +679,17 @@ function useOn(itemText, targetText, raw) {
   const program = programNamed(itemText);
   const item = findObject(itemText, "inv");
   if (program === "Sword.exe" || /\bsword\b/.test(itemText)) {
-    if (target.on && target.on.cut) return verbOn("cut", targetText, `cut ${targetText}`);
+    if (target.on && target.on.cut)
+      return verbOn("cut", targetText, `cut ${targetText}`);
     if (target.creature) return attack(targetText, `attack ${targetText}`);
   }
   if (!item && !program) return fail(`You don't have ${itemText}.`);
-  if (target.on && target.on.unlock && item && item.name === "drawer key") return verbOn("unlock", targetText, raw);
-  if (target.on && target.on.put) return put(`put ${itemText} on ${targetText}`);
-  if (target.on && target.on.feed) return feed(`feed ${itemText} to ${targetText}`);
+  if (target.on && target.on.unlock && item && item.name === "drawer key")
+    return verbOn("unlock", targetText, raw);
+  if (target.on && target.on.put)
+    return put(`put ${itemText} on ${targetText}`);
+  if (target.on && target.on.feed)
+    return feed(`feed ${itemText} to ${targetText}`);
   return cant(target);
 }
 
@@ -579,7 +697,9 @@ function useOn(itemText, targetText, raw) {
 function blockedByFight() {
   const bossFight = player.loc === "Registry" && m.bossStep < 3;
   if (m.combat || bossFight) {
-    say("There is no way back while it is on you. The way you came in has gone dark.");
+    say(
+      "There is no way back while it is on you. The way you came in has gone dark.",
+    );
     return true;
   }
   return false;
@@ -606,28 +726,46 @@ Somewhere below you, an owl says "Who?" and then, after a moment, "Mind how you 
     player.flags.westCount += 1;
     const n = player.flags.westCount;
     if (n === 1) {
-      say(`You walk west for some time. The black ground stretches on, unchanged, until the whole plain flickers and reloads around you. You are standing exactly where you started. The cursors have not moved. One of them clicks.`);
+      say(
+        `You walk west for some time. The black ground stretches on, unchanged, until the whole plain flickers and reloads around you. You are standing exactly where you started. The cursors have not moved. One of them clicks.`,
+      );
       return true;
     }
     if (n === 2) {
-      say(`You walk west again. Halfway through a step the world stutters, and you are back where you began. The plain is patient. It can keep this up a great deal longer than you can.`);
+      say(
+        `You walk west again. Halfway through a step the world stutters, and you are back where you began. The plain is patient. It can keep this up a great deal longer than you can.`,
+      );
       return true;
     }
-    say(`You walk west a third time, and this time the plain does not reload. The ground beneath your boots thins, flickers, and holds. You get the distinct feeling that nobody has ever been stubborn enough to come this far.`);
+    say(
+      `You walk west a third time, and this time the plain does not reload. The ground beneath your boots thins, flickers, and holds. You get the distinct feeling that nobody has ever been stubborn enough to come this far.`,
+    );
   }
   // the shredder blocks the stairs
-  if (exit && exit.alert === "SHREDDER_BLOCKS" && !player.flags.shredderBeaten) {
+  if (
+    exit &&
+    exit.alert === "SHREDDER_BLOCKS" &&
+    !player.flags.shredderBeaten
+  ) {
     if (m.jammed) {
-      say("The shredder is jammed, but it still sits square in the aisle. Finish it first.");
+      say(
+        "The shredder is jammed, but it still sits square in the aisle. Finish it first.",
+      );
       return true;
     }
-    say("You try to slip past. The shredder lurches across the aisle on its treads and blocks the stairs.");
+    say(
+      "You try to slip past. The shredder lurches across the aisle on its treads and blocks the stairs.",
+    );
     startShredderFight();
     shredderTurn();
     return true;
   }
   if (!exit) {
-    say(dir === "via the ladder" ? "There is no ladder you can use here." : "You can't go that way.");
+    say(
+      dir === "via the ladder"
+        ? "There is no ladder you can use here."
+        : "You can't go that way.",
+    );
     return true;
   }
   m.rewrite = `go ${goWord[dir]}`;
@@ -636,11 +774,17 @@ Somewhere below you, an owl says "Who?" and then, after a moment, "Mind how you 
 
 // ---------------------------------------------------------------- examine / read / take
 function examine(rest, raw) {
-  if (!rest || ["room", "around", "place"].includes(rest)) return describeRoom(), true;
-  if (["inventory", "inv", "bag", "pocket"].includes(rest)) return showInventory();
+  if (!rest || ["room", "around", "place"].includes(rest))
+    return (describeRoom(), true);
+  if (["inventory", "inv", "bag", "pocket"].includes(rest))
+    return showInventory();
   const ev = owlHere();
   const o = findObject(rest);
-  if (ev && /\b(owl|bird)\b/.test(rest) && !(o && hasWord(rest, "front desk"))) {
+  if (
+    ev &&
+    /\b(owl|bird)\b/.test(rest) &&
+    !(o && hasWord(rest, "front desk"))
+  ) {
     say(ev.desc);
     return true;
   }
@@ -656,7 +800,15 @@ function examine(rest, raw) {
 
 function notHere(noun) {
   const last = noun.split(" ").pop();
-  if (last && hasWord(room().desc.toLowerCase().replace(/[.,:;"!?]/g, " "), last)) {
+  if (
+    last &&
+    hasWord(
+      room()
+        .desc.toLowerCase()
+        .replace(/[.,:;"!?]/g, " "),
+      last,
+    )
+  ) {
     say("It's scenery. The Net drew it and didn't bother with the back.");
     return true;
   }
@@ -666,7 +818,7 @@ function notHere(noun) {
 
 function read(rest, raw) {
   const o = findObject(rest || "shard");
-  if (!o) return rest ? notHere(rest) : fail("Read what?"), true;
+  if (!o) return (rest ? notHere(rest) : fail("Read what?"), true);
   m.lastObject = o;
   if (!o.read) return examine(rest, raw);
   say(o.read);
@@ -678,20 +830,22 @@ function read(rest, raw) {
 }
 
 function take(rest, raw) {
-  if (!rest) return fail("Take what?"), true;
+  if (!rest) return (fail("Take what?"), true);
   const o = findObject(rest);
   if (!o) return notHere(rest);
   m.lastObject = o;
   if (o.on && o.on.take) return o.on.take(g, { raw }) !== false || cant(o);
-  if (o.loc === "player") return say("But you have it already on you !"), true;
-  if (!o.takeable) return say("You can't take that."), true;
+  if (o.loc === "player")
+    return (say("But you have it already on you !"), true);
+  if (!o.takeable) return (say("You can't take that."), true);
   // same as the template's take: inventory gets setInventory
   o.loc = "player";
   Object.assign(inv(), o.setInventory);
   say(`Taken. ${o.name.charAt(0).toUpperCase() + o.name.slice(1)}.`);
   journal(`${o.name} added in the inventory`);
   if (o.name === "floor plan") say("(Type MAP to see it.)");
-  if (o.name === "reading glass") say("While you carry it, EXAMINE shows the small print.");
+  if (o.name === "reading glass")
+    say("While you carry it, EXAMINE shows the small print.");
   return true;
 }
 
@@ -705,34 +859,71 @@ function verbOn(verb, rest, raw) {
   const letter = (raw.match(/drawers?\s+([a-z0-9]{1,2})\b/) || [])[1];
   let o = findObject(rest);
   // "open drawer v" / "open v" in the Card Catalogue
-  if (!o && verb === "open" && player.loc === "Card Catalogue" && /^[a-z]$/.test(rest)) o = obj("catalogue drawers");
+  if (
+    !o &&
+    verb === "open" &&
+    player.loc === "Card Catalogue" &&
+    /^[a-z]$/.test(rest)
+  )
+    o = obj("catalogue drawers");
   if (!o && verb === "cut" && player.loc === "Steps") o = obj("thorns");
   if (!o && verb === "pull" && player.loc === "Gallery") o = obj("lever");
-  if (!o) return rest ? notHere(rest) : (fail(`${verb[0].toUpperCase() + verb.slice(1)} what?`), true);
+  if (!o)
+    return rest
+      ? notHere(rest)
+      : (fail(`${verb[0].toUpperCase() + verb.slice(1)} what?`), true);
   if (verb === "cut" && !m.rig.includes("Sword.exe") && o.name !== "thorns")
-    return say("You have nothing to cut with."), true;
+    return (say("You have nothing to cut with."), true);
   m.lastObject = o;
   const fn = o.on && o.on[verb];
   if (!fn) {
     if (verb === "lookin") return examine(rest, raw);
     return cant(o);
   }
-  return fn(g, { raw, letter: letter || (rest.length === 1 ? rest : undefined) }) !== false || cant(o);
+  return (
+    fn(g, { raw, letter: letter || (rest.length === 1 ? rest : undefined) }) !==
+      false || cant(o)
+  );
 }
 
 // ---------------------------------------------------------------- ask / put / feed / use
 function ask(raw) {
   const ev = owlHere();
-  if (!ev) return fail("There is nobody here to ask."), true;
-  const topic = (raw.split(" about ")[1] || "").replace(/^(the|my|a|an) /, "").trim();
-  if (!topic) return say(`Ask the owl about what? Try ASK OWL ABOUT ${Object.keys(ev.topics)[0].toUpperCase()}.`), true;
-  const alias = { ziggurat: "tower", fortress: "tower", me: "vesper", myself: "vesper", name: "vesper", link: "cord", cursor: "cursors", "six o clock": "six", hint: "help", ladder: "drawers" };
-  const key = Object.keys(ev.topics).find((t) => t === topic || t === alias[topic] || topic.includes(t));
-  if (!key) return say(ev.other), true;
+  if (!ev) return (fail("There is nobody here to ask."), true);
+  const topic = (raw.split(" about ")[1] || "")
+    .replace(/^(the|my|a|an) /, "")
+    .trim();
+  if (!topic)
+    return (
+      say(
+        `Ask the owl about what? Try ASK OWL ABOUT ${Object.keys(ev.topics)[0].toUpperCase()}.`,
+      ),
+      true
+    );
+  const alias = {
+    ziggurat: "tower",
+    fortress: "tower",
+    me: "vesper",
+    myself: "vesper",
+    name: "vesper",
+    link: "cord",
+    cursor: "cursors",
+    "six o clock": "six",
+    hint: "help",
+    ladder: "drawers",
+  };
+  const key = Object.keys(ev.topics).find(
+    (t) => t === topic || t === alias[topic] || topic.includes(t),
+  );
+  if (!key) return (say(ev.other), true);
   say(ev.topics[key]);
   const line = `Whois, about ${key}: ${ev.topics[key]}`;
   if (!m.notes.includes(line)) m.notes.push(line);
-  if (ev.gift && ev.gift.topic === key) g.load(ev.gift.program, "(In a fight: THINKFAST. Its next attack comes half a beat late.)");
+  if (ev.gift && ev.gift.topic === key)
+    g.load(
+      ev.gift.program,
+      "(In a fight: THINKFAST. Its next attack comes half a beat late.)",
+    );
   return true;
 }
 
@@ -740,8 +931,8 @@ function put(raw) {
   const [left, right] = raw.split(/ (?:on|onto|in|into|inside) /);
   const item = findObject(left || "", "inv");
   const target = right ? findObject(right, "room") : null;
-  if (!item) return fail("You don't have that."), true;
-  if (!target) return say(`Put the ${item.name} on what?`), true;
+  if (!item) return (fail("You don't have that."), true);
+  if (!target) return (say(`Put the ${item.name} on what?`), true);
   if (!target.on || !target.on.put) return cant(target);
   target.on.put(g, { raw, item });
   return true;
@@ -749,7 +940,7 @@ function put(raw) {
 
 function feed(raw) {
   const target = findObject(raw.replace(/^\w+ /, ""), "room");
-  if (!target) return fail("There is nothing here to feed."), true;
+  if (!target) return (fail("There is nothing here to feed."), true);
   const item = findObject(raw, "inv", target);
   if (!target.on || !target.on.feed) return cant(target);
   target.on.feed(g, { raw, item });
@@ -757,13 +948,24 @@ function feed(raw) {
 }
 
 function use(rest, raw) {
-  if (!rest) return fail("Use what?"), true;
+  if (!rest) return (fail("Use what?"), true);
   const o = findObject(rest);
-  if (o && o.name === "glass token" && player.loc === "Atrium") return put("put token on pedestal");
-  if (o && o.name === "drawer key") return player.loc === "Atrium" ? verbOn("unlock", "east door", raw) : (say("There is no lock here for it."), true);
-  if (o && (o.name === "floor plan")) return showMap();
-  if (o && o.name === "reading glass") return say("You raise it to your eye. While you carry it, EXAMINE shows the small print."), true;
-  if (o && o.name === "blank cards" && player.loc === "Stacks") return feed("feed cards to shredder");
+  if (o && o.name === "glass token" && player.loc === "Atrium")
+    return put("put token on pedestal");
+  if (o && o.name === "drawer key")
+    return player.loc === "Atrium"
+      ? verbOn("unlock", "east door", raw)
+      : (say("There is no lock here for it."), true);
+  if (o && o.name === "floor plan") return showMap();
+  if (o && o.name === "reading glass")
+    return (
+      say(
+        "You raise it to your eye. While you carry it, EXAMINE shows the small print.",
+      ),
+      true
+    );
+  if (o && o.name === "blank cards" && player.loc === "Stacks")
+    return feed("feed cards to shredder");
   return verbOn("use", rest, raw);
 }
 
@@ -781,23 +983,32 @@ function openCatalogueDrawer(letter) {
     c: `"CURSORS. Pest. Do not feed."`,
     q: `It doesn't open. When you pull, the whole column flexes, thin as a sheet of painted board.`,
   };
-  if (!letter || !/^[a-z]$/.test(letter)) return say("Which one? OPEN DRAWER and a letter, A to Z.");
+  if (!letter || !/^[a-z]$/.test(letter))
+    return say("Which one? OPEN DRAWER and a letter, A to Z.");
   const card = cards[letter];
   if (!card) {
-    say("Blank cards, a great many. You take a handful. Nobody is using them, and from the dust, nobody has in a very long time.");
+    say(
+      "Blank cards, a great many. You take a handful. Nobody is using them, and from the dust, nobody has in a very long time.",
+    );
     if (!g.has("blank cards")) g.give("blank cards");
     return;
   }
   say(card);
-  if (letter !== "q" && letter !== "f" && !m.notes.includes(card)) m.notes.push(card);
+  if (letter !== "q" && letter !== "f" && !m.notes.includes(card))
+    m.notes.push(card);
   if (letter === "v" && !player.flags.keyFound) {
     player.flags.keyFound = true;
     say("A small brass key is taped to the back.");
     g.reveal("drawer key");
   }
   if (letter === "k" && !m.rig.includes("infostealer.exe")) {
-    say("A small file is clipped to it. It slides into your rig with a soft click.");
-    g.load("infostealer.exe", "(In a fight: INFOSTEALER shows how hard it is to hit, and how much it has left.)");
+    say(
+      "A small file is clipped to it. It slides into your rig with a soft click.",
+    );
+    g.load(
+      "infostealer.exe",
+      "(In a fight: INFOSTEALER shows how hard it is to hit, and how much it has left.)",
+    );
   }
 }
 
@@ -806,7 +1017,13 @@ const PROGRAMS = {
   "Sword.exe": ["sword", "sword exe", "blade"],
   "infostealer.exe": ["infostealer", "infostealer exe", "info"],
   "Defender.exe": ["defender", "defender exe"],
-  "thinkFastChucklenuts.exe": ["thinkfast", "chucklenuts", "thinkfastchucklenuts", "thinkfastchucklenuts exe", "think fast"],
+  "thinkFastChucklenuts.exe": [
+    "thinkfast",
+    "chucklenuts",
+    "thinkfastchucklenuts",
+    "thinkfastchucklenuts exe",
+    "think fast",
+  ],
 };
 function programNamed(raw) {
   const text = raw.replace(/^(use|run|activate) /, "");
@@ -815,12 +1032,12 @@ function programNamed(raw) {
 
 function runProgram(p) {
   const fighting = m.combat || (player.loc === "Registry" && m.bossStep < 3);
-  if (!m.rig.includes(p)) return say(`${p} is not loaded in your rig.`), true;
+  if (!m.rig.includes(p)) return (say(`${p} is not loaded in your rig.`), true);
   if (p === "Sword.exe") {
     if (fighting) return attack("", "attack");
-    return say("Sword.exe is ready. CUT or ATTACK with it."), true;
+    return (say("Sword.exe is ready. CUT or ATTACK with it."), true);
   }
-  if (!fighting) return say("Save it for a fight."), true;
+  if (!fighting) return (say("Save it for a fight."), true);
   if (m.pendingReroll) {
     m.pendingReroll = false;
     shredderTurn();
@@ -829,17 +1046,23 @@ function runProgram(p) {
     const boss = player.loc === "Registry";
     say(
       `Thin lines of data slide across the edge of your vision: how hard it is to hit, and how much it has left. ${
-        boss ? `ES: none, only the glowing address. Signal ${3 - m.bossStep}.` : `ES ${obj("shredder").creature.ES}. Signal ${m.shredderHP}.`
+        boss
+          ? `ES: none, only the glowing address. Signal ${3 - m.bossStep}.`
+          : `ES ${obj("shredder").creature.ES}. Signal ${m.shredderHP}.`
       }`,
     );
   }
   if (p === "Defender.exe") {
     player.signal = Math.min(player.maxSignal, player.signal + 2);
-    say(`The ward unfolds across your forearm in a thin shell of light, and you feel your Signal steady. +2 Signal (${player.signal}/${player.maxSignal}).`);
+    say(
+      `The ward unfolds across your forearm in a thin shell of light, and you feel your Signal steady. +2 Signal (${player.signal}/${player.maxSignal}).`,
+    );
   }
   if (p === "thinkFastChucklenuts.exe") {
     m.disadv = true;
-    say("You fling a burst of junk code into its face. Its next move comes half a beat late.");
+    say(
+      "You fling a burst of junk code into its face. Its next move comes half a beat late.",
+    );
   }
   if (m.combat) shredderTurn();
   return true;
@@ -848,7 +1071,8 @@ function runProgram(p) {
 function attack(rest, raw) {
   let o = rest ? findObject(rest, "room") : null;
   if (!o) o = objects.find((x) => x.loc === player.loc && x.creature);
-  if (/\b[0-9][a-z]\b/.test(raw) && player.loc === "Registry") o = obj("the cursor");
+  if (/\b[0-9][a-z]\b/.test(raw) && player.loc === "Registry")
+    o = obj("the cursor");
   if (!o) return rest ? notHere(rest) : (fail("Attack what?"), true);
   if (!o.on || !o.on.attack) return cant(o);
   if (m.pendingReroll) {
@@ -863,12 +1087,16 @@ function startShredderFight() {
   if (m.combat) return;
   m.combat = { id: "shredder" };
   journal("combat: shredder");
-  say("Tip: this is a fight. Type ATTACK, or the name of a program in your rig (INFOSTEALER, DEFENDER, THINKFAST). You can still FEED it.");
+  say(
+    "Tip: this is a fight. Type ATTACK, or the name of a program in your rig (INFOSTEALER, DEFENDER, THINKFAST). You can still FEED it.",
+  );
 }
 
 function attackShredder() {
-  if (player.flags.shredderBeaten) return say("It is already dead. Smoke still curls from its slot.");
-  if (!m.rig.includes("Sword.exe")) return say("You have nothing to fight with.");
+  if (player.flags.shredderBeaten)
+    return say("It is already dead. Smoke still curls from its slot.");
+  if (!m.rig.includes("Sword.exe"))
+    return say("You have nothing to fight with.");
   if (m.jammed) return shredderBeaten("jammed");
   startShredderFight();
   swing(true);
@@ -879,13 +1107,17 @@ function swing(canReroll) {
   if (d10() >= c.ES) {
     const dmg = d10();
     m.shredderHP -= dmg;
-    say(`You hit. ${dmg} damage. Sparks spray from its casing and it reels back on its treads.`);
+    say(
+      `You hit. ${dmg} damage. Sparks spray from its casing and it reels back on its treads.`,
+    );
     if (m.shredderHP <= 0) return shredderBeaten();
   } else {
     say("You miss. The blade skips off its steel lid.");
     if (canReroll && g.has("coin")) {
       m.pendingReroll = true;
-      say("The coin in your pocket feels warm. (USE COIN to reroll. Anything else lets the miss stand.)");
+      say(
+        "The coin in your pocket feels warm. (USE COIN to reroll. Anything else lets the miss stand.)",
+      );
       return;
     }
   }
@@ -895,17 +1127,25 @@ function swing(canReroll) {
 function useCoin() {
   if (!g.has("coin")) return say("You don't have a coin.");
   if (player.loc === "Registry" && m.bossStep < 3)
-    return say("You flip the coin. It lands, and nothing winds back. Nothing in here is left to chance.");
-  if (!m.pendingReroll) return say("You turn the coin over in your fingers. Save it for a missed swing.");
+    return say(
+      "You flip the coin. It lands, and nothing winds back. Nothing in here is left to chance.",
+    );
+  if (!m.pendingReroll)
+    return say(
+      "You turn the coin over in your fingers. Save it for a missed swing.",
+    );
   m.pendingReroll = false;
   g.removeItem("coin");
-  say("You flip the coin. It spins far longer than it should, and the moment winds back.");
+  say(
+    "You flip the coin. It spins far longer than it should, and the moment winds back.",
+  );
   swing(false);
 }
 
 function shredderTurn() {
   if (!m.combat || player.flags.shredderBeaten) return;
-  if (m.jammed) return say("The shredder strains against the jam. It can't reach you.");
+  if (m.jammed)
+    return say("The shredder strains against the jam. It can't reach you.");
   let roll = d10();
   if (m.disadv) {
     roll = Math.min(roll, d10());
@@ -914,7 +1154,9 @@ function shredderTurn() {
   if (roll >= player.ES) {
     const dmg = obj("shredder").creature.attack;
     g.damage(dmg);
-    say(`It lunges and catches your leg in its teeth. ${dmg} damage. (Signal ${player.signal}/${player.maxSignal})`);
+    say(
+      `It lunges and catches your leg in its teeth. ${dmg} damage. (Signal ${player.signal}/${player.maxSignal})`,
+    );
   } else {
     say("It lunges past you and tears a strip out of the shelf instead.");
   }
@@ -930,12 +1172,16 @@ function feedShredder(item) {
   if (item.name === "blank cards" || item.name === "floor plan") {
     g.removeItem(item.name);
     m.jammed = true;
-    say(`You hold out the paper. The shredder lunges and takes all of it at once, far more than its slot can handle. The motor whines, strains, and stops with a long mechanical groan. It is jammed. While jammed it cannot attack, and one hit finishes it.`);
+    say(
+      `You hold out the paper. The shredder lunges and takes all of it at once, far more than its slot can handle. The motor whines, strains, and stops with a long mechanical groan. It is jammed. While jammed it cannot attack, and one hit finishes it.`,
+    );
     if (m.combat) shredderTurn();
     return;
   }
   // key items can never be lost
-  say("The shredder takes it into its slot, grinds once, and spits it back out onto the floor at your feet. It only wants paper.");
+  say(
+    "The shredder takes it into its slot, grinds once, and spits it back out onto the floor at your feet. It only wants paper.",
+  );
   if (m.combat) shredderTurn();
 }
 
@@ -945,12 +1191,15 @@ function shredderBeaten(how) {
       ? "You bring the sword down on its casing. It shudders, lets out a long, failing beep, and goes still."
       : "The shredder sputters, grinds, and slows to a stop, smoke curling from its slot.",
   );
-  say("The lid springs open. Inside, hanging on a chain, is a reading glass. Up to the Gallery is now open.");
+  say(
+    "The lid springs open. Inside, hanging on a chain, is a reading glass. Up to the Gallery is now open.",
+  );
   player.flags.shredderBeaten = true;
   m.combat = null;
   m.jammed = false;
   g.reveal("reading glass");
-  obj("shredder").desc = "The shredder sits dead in the aisle, its lid open, smoke curling from its slot.";
+  obj("shredder").desc =
+    "The shredder sits dead in the aisle, its lid open, smoke curling from its slot.";
   journal("shredder beaten");
 }
 
@@ -959,7 +1208,9 @@ const ADDRESSES = ["4b", "2e", "7c"];
 function examineBoss() {
   if (m.bossStep >= 3) {
     const card = `"VESPER. Admitted: 7. Departed: 0." Below that, somebody has added a note in pencil, in looping, lovely handwriting: "this one looks promising."`;
-    say(`Just a cursor now. It blinks up at you, slow and steady. Where it stood, a single card lies on the floor: ${card}`);
+    say(
+      `Just a cursor now. It blinks up at you, slow and steady. Where it stood, a single card lies on the floor: ${card}`,
+    );
     if (!m.notes.includes(card)) m.notes.push(card);
     return true;
   }
@@ -979,27 +1230,38 @@ function examineBoss() {
 
 function attackBoss(raw) {
   if (m.bossStep >= 3) return say("It is just a cursor now. You let it graze.");
-  if (!m.rig.includes("Sword.exe")) return say("You have nothing to fight with.");
+  if (!m.rig.includes("Sword.exe"))
+    return say("You have nothing to fight with.");
   const address = (raw.match(/\b([0-9][a-z])\b/) || [])[1];
   if (!address) {
     m.bossPunished = true;
     g.damage(3);
-    return say(`Your sword passes straight through it and comes out clean. The cursor blinks, and a jagged line of code lashes out at you. 3 damage. (Signal ${player.signal}/${player.maxSignal})`);
+    return say(
+      `Your sword passes straight through it and comes out clean. The cursor blinks, and a jagged line of code lashes out at you. 3 damage. (Signal ${player.signal}/${player.maxSignal})`,
+    );
   }
   if (address !== ADDRESSES[m.bossStep]) {
     m.bossPunished = true;
     g.damage(3);
-    return say(`The sword finds the wrong address. The code there snaps shut around the blade and bites back. 3 damage. (Signal ${player.signal}/${player.maxSignal})`);
+    return say(
+      `The sword finds the wrong address. The code there snaps shut around the blade and bites back. 3 damage. (Signal ${player.signal}/${player.maxSignal})`,
+    );
   }
   m.bossStep += 1;
   m.bossPunished = true; // no bite on the turn you land a hit
   if (m.bossStep === 1)
-    return say("You drive the sword into 4B. The cursor convulses, splits into a hundred flickering copies of itself, and snaps back together with a sound like tearing paper. Its code rearranges. Somewhere else in its body, a new address begins to glow: 2E.");
+    return say(
+      "You drive the sword into 4B. The cursor convulses, splits into a hundred flickering copies of itself, and snaps back together with a sound like tearing paper. Its code rearranges. Somewhere else in its body, a new address begins to glow: 2E.",
+    );
   if (m.bossStep === 2)
-    return say("You drive the sword into 2E. The glitch is worse this time. The whole chamber flickers with it, the dome going dark for a full second before it stutters back. One last address lights up: 7C.");
+    return say(
+      "You drive the sword into 2E. The glitch is worse this time. The whole chamber flickers with it, the dome going dark for a full second before it stutters back. One last address lights up: 7C.",
+    );
   player.flags.cursorBeaten = true;
   journal("the Cursor beaten");
-  say("7C. You know that one. The sword goes in up to your wrist. The cursor stops blinking. Then, line by line, from the top down, it deletes itself, until all that is left in the middle of the chamber is a small, ordinary cursor, knee high, looking up at you. After a moment, it wanders off to graze. At the back of the room, a stair leads up.");
+  say(
+    "7C. You know that one. The sword goes in up to your wrist. The cursor stops blinking. Then, line by line, from the top down, it deletes itself, until all that is left in the middle of the chamber is a small, ordinary cursor, knee high, looking up at you. After a moment, it wanders off to graze. At the back of the room, a stair leads up.",
+  );
   say("It goes still. For a few seconds the only sound is your own breathing.");
 }
 
@@ -1013,7 +1275,9 @@ function bossTurn() {
   if (roll >= player.ES) {
     g.damage(3);
     g.sanity(-1);
-    say(`The cursor blinks, and a jagged line of code lashes out at you. 3 damage, and something small goes missing from your head. (Signal ${player.signal}/${player.maxSignal}, Sanity ${player.sanity}/${player.maxSanity})`);
+    say(
+      `The cursor blinks, and a jagged line of code lashes out at you. 3 damage, and something small goes missing from your head. (Signal ${player.signal}/${player.maxSignal}, Sanity ${player.sanity}/${player.maxSanity})`,
+    );
   } else {
     say("A line of code lashes past you and scores the floor.");
   }
@@ -1043,7 +1307,9 @@ function goDark() {
 }
 
 function loseMind() {
-  say("Your name slips away mid-thought. You reach for it and find only static. Then cold iron, a low hum, a pale blue room rendered twice. You are back at the anchor, and something is missing.");
+  say(
+    "Your name slips away mid-thought. You reach for it and find only static. Then cold iron, a low hum, a pale blue room rendered twice. You are back at the anchor, and something is missing.",
+  );
   journal("sanity lost");
   wakeAtAnchor();
   player.sanity = 5;
@@ -1062,7 +1328,7 @@ Signal (health): ${player.signal}/${player.maxSignal}. Sanity: ${player.sanity}/
 
 function showMap() {
   m.meta = true;
-  if (!g.has("floor plan")) return fail("You don't have a map."), true;
+  if (!g.has("floor plan")) return (fail("You don't have a map."), true);
   say(`1.9 Registry: north of the Atrium, up the gate stair
 1.3 Reading Room / 1.2 Atrium / 1.5 Copy Room: west to east
 1.4 Card Catalogue: south of the Reading Room
@@ -1075,7 +1341,13 @@ The floor above is crossed out. "no".`);
 
 function showNotes() {
   m.meta = true;
-  if (!m.notes.length) return say("Nothing yet. Shards, cards and the owl's best lines will collect here."), true;
+  if (!m.notes.length)
+    return (
+      say(
+        "Nothing yet. Shards, cards and the owl's best lines will collect here.",
+      ),
+      true
+    );
   say(m.notes.join("\n\n"));
   return true;
 }
@@ -1091,7 +1363,10 @@ N, S, E, W, UP, DOWN, IN, BACK, CLIMB LADDER
 INVENTORY (I), MAP, NOTES, AGAIN (G), UNDO, RESTART, CLEAR
 In a fight: ATTACK, INFOSTEALER, DEFENDER, THINKFAST, USE COIN`);
   const hint = room().hint;
-  if (hint) say(`Nudge: ${hint[m.helpLevel] || hint[0]}${m.helpLevel === 0 ? " (Type HELP again for a stronger nudge.)" : ""}`);
+  if (hint)
+    say(
+      `Nudge: ${hint[m.helpLevel] || hint[0]}${m.helpLevel === 0 ? " (Type HELP again for a stronger nudge.)" : ""}`,
+    );
   return true;
 }
 
@@ -1108,7 +1383,7 @@ function snapshot() {
 }
 function undo() {
   m.meta = true;
-  if (!m.undo) return say("There is nothing to undo."), true;
+  if (!m.undo) return (say("There is nothing to undo."), true);
   const s = JSON.parse(m.undo);
   Object.assign(player, s.player);
   objects.forEach((o, i) => ([o.loc, o.desc] = s.objects[i]));
@@ -1139,10 +1414,14 @@ export function afterCommand(context) {
     entered = true;
     if (m.lastRoom === "Plain") player.flags.pettedThisVisit = false;
     if (player.loc === "Registry" && m.bossStep < 3)
-      say("(It will strike every turn you spend in here. There is no running from it.)");
+      say(
+        "(It will strike every turn you spend in here. There is no running from it.)",
+      );
     if (!m.tipExamine && player.loc !== "Plain") {
       m.tipExamine = true;
-      say("Tip: EXAMINE the things you read about, and TAKE what you can carry.");
+      say(
+        "Tip: EXAMINE the things you read about, and TAKE what you can carry.",
+      );
     }
     m.lastRoom = player.loc;
   }
@@ -1176,7 +1455,8 @@ export function afterCommand(context) {
       player.sanity = Math.max(0, player.sanity - 1);
       journal("sanity -1 (time in the Net)");
     }
-    if (player.sanity <= 3 && player.sanity > 0 && Math.random() < 0.2) say(hallucination());
+    if (player.sanity <= 3 && player.sanity > 0 && Math.random() < 0.2)
+      say(hallucination());
   }
 
   if (player.signal <= 0) goDark();
@@ -1190,7 +1470,8 @@ function render() {
   const text = items.length ? items.join("\n") : "nothing yet";
   if (text !== m.panel) {
     m.panel = text;
-    while (ctx.inventoryOutput.firstChild) ctx.inventoryOutput.removeChild(ctx.inventoryOutput.firstChild);
+    while (ctx.inventoryOutput.firstChild)
+      ctx.inventoryOutput.removeChild(ctx.inventoryOutput.firstChild);
     ctx.print(ctx.inventoryOutput, text);
   }
   const rig = document.getElementById("kyosk-rig");
@@ -1204,11 +1485,13 @@ function render() {
     }
   }
   const sigLabel = document.getElementById("kyosk-signal-label");
-  if (sigLabel) sigLabel.textContent = `signal: ${player.signal}/${player.maxSignal}`;
+  if (sigLabel)
+    sigLabel.textContent = `signal: ${player.signal}/${player.maxSignal}`;
   const fill = document.getElementById("kyosk-signal");
   if (fill) fill.style.width = `${(100 * player.signal) / player.maxSignal}%`;
   const sanLabel = document.getElementById("kyosk-sanity-label");
-  if (sanLabel) sanLabel.textContent = `sanity: ${player.sanity}/${player.maxSanity}`;
+  if (sanLabel)
+    sanLabel.textContent = `sanity: ${player.sanity}/${player.maxSanity}`;
   // the 6 bars of the template's meter show Sanity (10 points)
   const bars = document.querySelectorAll(".sanitypoints div");
   const lit = Math.ceil((player.sanity / player.maxSanity) * bars.length);
